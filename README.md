@@ -1,3 +1,9 @@
+> **Shunter CI Showcase Fork** — This is a fork of [`Textualize/rich`](https://github.com/Textualize/rich) running its Windows and Linux lint, Mypy, pytest + coverage, and wheel build through a single [`rich.flowbook`](rich.flowbook) with [Shunter](https://getshunter.github.io/). See [`SHUNTER.md`](SHUNTER.md) for the Before/After comparison and how to step through this CI build locally.
+>
+> [![Shunter CI](https://github.com/getshunter/example-rich/actions/workflows/shunter-ci.yml/badge.svg)](https://github.com/getshunter/example-rich/actions/workflows/shunter-ci.yml)
+
+---
+
 [![Supported Python Versions](https://img.shields.io/pypi/pyversions/rich)](https://pypi.org/project/rich/) [![PyPI version](https://badge.fury.io/py/rich.svg)](https://badge.fury.io/py/rich)
 
 [![Downloads](https://pepy.tech/badge/rich/month)](https://pepy.tech/project/rich)

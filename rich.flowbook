@@ -1,0 +1,158 @@
+variables:
+- group: Tools
+  values:
+  - name: Uv
+    value: $settings{tools.uv:-uv}
+flows:
+- id: main
+  name: Check, test, and package Rich
+  description: Sync locked dependencies, run formatting and type checks, execute pytest with coverage and JUnit XML, and build distribution packages.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-setup
+    type: comment
+    name: Sync locked Python environment
+    properties:
+      comment: Sync locked Python environment
+  - id: run-setup
+    type: run-flow
+    properties:
+      flow: setup
+  - id: spacer-before-checks
+    type: comment
+    properties:
+      comment: ''
+  - id: label-checks
+    type: comment
+    name: Run formatting and static type checks
+    properties:
+      comment: Run formatting and static type checks
+  - id: run-checks
+    type: run-flow
+    properties:
+      flow: checks
+  - id: spacer-before-test
+    type: comment
+    properties:
+      comment: ''
+  - id: label-test
+    type: comment
+    name: Run pytest suite with coverage
+    properties:
+      comment: Run pytest suite with coverage
+  - id: run-test
+    type: run-flow
+    properties:
+      flow: test
+  - id: spacer-before-package
+    type: comment
+    properties:
+      comment: ''
+  - id: label-package
+    type: comment
+    name: Build source distribution and wheel
+    properties:
+      comment: Build source distribution and wheel
+  - id: run-package
+    type: run-flow
+    properties:
+      flow: package
+- id: setup
+  name: Sync dependencies
+  description: Prepare report directories and install locked project and dev dependencies with uv.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-create-junit-dir
+    type: comment
+    name: Ensure JUnit output directory exists
+    properties:
+      comment: Ensure JUnit output directory exists
+  - id: create-junit-dir
+    type: create-directory
+    properties:
+      directory: ${FlowbookDir}/.shunter/junit
+  - id: spacer-before-uv-sync
+    type: comment
+    properties:
+      comment: ''
+  - id: label-uv-sync
+    type: comment
+    name: Install locked dependencies with uv
+    properties:
+      comment: Install locked dependencies with uv
+  - id: uv-sync
+    type: run-command
+    properties:
+      command: ${Uv} sync --locked
+- id: checks
+  name: Code quality checks
+  description: Run Black formatting verification and strict Mypy type checking directly without requiring GNU make.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-black
+    type: comment
+    name: Verify code formatting with Black
+    properties:
+      comment: Verify code formatting with Black
+      description: Calls uv run black --check directly (matching Makefile format-check) with ContinueAndFail so all checks report in one run.
+  - id: black-check
+    type: run-command
+    properties:
+      command: ${Uv} run black --check .
+      on-failure: ContinueAndFail
+  - id: spacer-before-mypy
+    type: comment
+    properties:
+      comment: ''
+  - id: label-mypy
+    type: comment
+    name: Run strict Mypy type checks
+    properties:
+      comment: Run strict Mypy type checks
+      description: Calls uv run mypy -p rich --no-incremental directly (matching Makefile typecheck) with ContinueAndFail.
+  - id: mypy-check
+    type: run-command
+    properties:
+      command: ${Uv} run mypy -p rich --no-incremental
+      on-failure: ContinueAndFail
+- id: test
+  name: Run pytest suite
+  description: Execute Rich's pytest suite with XML coverage and JUnit XML results for Shunter's Test Results tab.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-pytest
+    type: comment
+    name: Run pytest with coverage and JUnit XML
+    properties:
+      comment: Run pytest with coverage and JUnit XML
+      description: Adds --junitxml so Shunter's HTML report populates the Test Results tab alongside the coverage report artifact.
+  - id: run-pytest
+    type: run-command
+    properties:
+      command: ${Uv} run pytest tests -v --cov=./rich --cov-report=xml:.shunter/coverage.xml --cov-report=term-missing --junitxml=.shunter/junit/pytest.xml
+      artifacts:
+      - path: ${FlowbookDir}/.shunter/junit/pytest.xml
+        type: junit
+        name: Rich pytest suite
+      - path: ${FlowbookDir}/.shunter/coverage.xml
+        type: file
+        name: Rich coverage XML
+        required: false
+- id: package
+  name: Build Python package
+  description: Build wheel and source distribution using uv_build.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-uv-build
+    type: comment
+    name: Build sdist and wheel
+    properties:
+      comment: Build sdist and wheel
+  - id: uv-build
+    type: run-command
+    properties:
+      command: ${Uv} build
+      artifacts:
+      - path: ${FlowbookDir}/dist/*
+        type: file
+        name: Rich distribution packages

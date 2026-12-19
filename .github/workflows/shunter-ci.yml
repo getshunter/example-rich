@@ -1,0 +1,54 @@
+name: Shunter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: write
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux Python 3.12
+            slug: linux-py312
+            os: ubuntu-24.04
+            python: '3.12'
+          - label: Linux Python 3.14
+            slug: linux-py314
+            os: ubuntu-24.04
+            python: '3.14'
+          - label: Windows Python 3.12
+            slug: windows-py312
+            os: windows-latest
+            python: '3.12'
+          - label: Windows Python 3.14
+            slug: windows-py314
+            os: windows-latest
+            python: '3.14'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv and Python ${{ matrix.python }}
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+
+      - name: Run Rich Flowbook
+        uses: getshunter/shunter-action@v1
+        with:
+          version: '0.9.0.1461'
+          file: rich.flowbook
+          flow: main
+          artifact-name: rich-${{ matrix.slug }}.html
