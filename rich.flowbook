@@ -172,6 +172,40 @@ flows:
       - path: ${FlowbookDir}/dist/*
         type: file
         name: Rich distribution packages
+- id: local-build
+  name: Local check, test, and package
+  section: Local Development
+  description: Locate uv (including ~/.local/bin), add it to PATH for this run, and call the standard main CI Flow.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-local-find-uv
+    type: comment
+    name: Locate uv and add its directory to PATH
+    properties:
+      comment: Locate uv and add its directory to PATH
+  - id: local-find-uv
+    type: find-tool
+    properties:
+      tool: ${Uv}
+      search-paths: |
+        $env{USERPROFILE}/.local/bin
+        $env{HOME}/.local/bin
+      version-arguments: --version
+      add-to-path: true
+      fail-if-not-found: true
+  - id: spacer-before-local-run-main
+    type: comment
+    properties:
+      comment: ''
+  - id: label-local-run-main
+    type: comment
+    name: Run standard CI check, test, and package pipeline
+    properties:
+      comment: Run standard CI check, test, and package pipeline
+  - id: local-run-main
+    type: run-flow
+    properties:
+      flow: main
 - id: check-dev-env
   name: Check local dev environment
   section: Local Development
