@@ -271,7 +271,7 @@ flows:
     - id: install-uv-windows
       type: run-powershell
       properties:
-        run-inline-powershell-script: true
+        source: Inline
         inline-powershell-script: |
           $ErrorActionPreference = 'Stop'
           irm https://astral.sh/uv/install.ps1 | iex
