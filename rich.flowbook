@@ -227,6 +227,7 @@ flows:
         $env{HOME}/.local/bin
       version-arguments: --version
       fail-if-not-found: true
+      on-failure: ContinueAndFail
   - id: spacer-before-find-git
     type: comment
     properties:
@@ -242,6 +243,7 @@ flows:
       tool: git
       version-arguments: --version
       fail-if-not-found: true
+      on-failure: ContinueAndFail
 - id: install-uv
   name: Install uv
   section: Local Development
@@ -297,7 +299,7 @@ flows:
   - id: verify-uv
     type: find-tool
     properties:
-      tool: uv
+      tool: ${Uv}
       search-paths: |
         $env{USERPROFILE}/.local/bin
         $env{HOME}/.local/bin
