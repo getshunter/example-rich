@@ -143,6 +143,22 @@ flows:
   description: Build wheel and source distribution using uv_build.
   working-directory: ${FlowbookDir}
   tasks:
+  - id: label-clean-dist
+    type: comment
+    name: Remove previous distribution artifacts
+    properties:
+      comment: Remove previous distribution artifacts
+  - id: clean-dist
+    type: delete-directory
+    properties:
+      directory: ${FlowbookDir}/dist
+      delete-tree: true
+      fail-if-directory-doesnt-exist: false
+      allow-delete-unversioned-files-in-repo: true
+  - id: spacer-before-uv-build
+    type: comment
+    properties:
+      comment: ''
   - id: label-uv-build
     type: comment
     name: Build sdist and wheel
@@ -156,3 +172,100 @@ flows:
       - path: ${FlowbookDir}/dist/*
         type: file
         name: Rich distribution packages
+- id: check-dev-env
+  name: Check local dev environment
+  section: Local Development
+  description: Verify that uv and git are installed and print their versions.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-find-uv
+    type: comment
+    name: Locate uv and check its version
+    properties:
+      comment: Locate uv and check its version
+      description: Searches PATH as well as ~/.local/bin where Astral's official installer places uv.
+  - id: find-uv
+    type: find-tool
+    properties:
+      tool: ${Uv}
+      search-paths: |
+        $env{USERPROFILE}/.local/bin
+        $env{HOME}/.local/bin
+      version-arguments: --version
+      fail-if-not-found: true
+  - id: spacer-before-find-git
+    type: comment
+    properties:
+      comment: ''
+  - id: label-find-git
+    type: comment
+    name: Locate git and check its version
+    properties:
+      comment: Locate git and check its version
+  - id: find-git
+    type: find-tool
+    properties:
+      tool: git
+      version-arguments: --version
+      fail-if-not-found: true
+- id: install-uv
+  name: Install uv
+  section: Local Development
+  description: Install Astral's uv package and Python manager using the official installer for the current OS.
+  working-directory: ${FlowbookDir}
+  tasks:
+  - id: label-install-uv-platform
+    type: comment
+    name: Run official uv installer for current platform
+    properties:
+      comment: Run official uv installer for current platform
+  - id: if-install-uv-windows
+    type: if
+    properties:
+      mode: Compare
+      left: ${CurrentPlatform}
+      operator: Equals
+      right: Windows
+    children:
+    - id: label-install-uv-windows
+      type: comment
+      name: Install uv on Windows via Astral PowerShell script
+      properties:
+        comment: Install uv on Windows via Astral PowerShell script
+    - id: install-uv-windows
+      type: run-powershell
+      properties:
+        run-inline-powershell-script: true
+        inline-powershell-script: |
+          $ErrorActionPreference = 'Stop'
+          irm https://astral.sh/uv/install.ps1 | iex
+  - id: else-install-uv-unix
+    type: else
+    children:
+    - id: label-install-uv-unix
+      type: comment
+      name: Install uv on Linux/macOS via Astral shell script
+      properties:
+        comment: Install uv on Linux/macOS via Astral shell script
+    - id: install-uv-unix
+      type: run-command
+      properties:
+        command: curl -LsSf https://astral.sh/uv/install.sh | sh
+  - id: spacer-before-verify-uv
+    type: comment
+    properties:
+      comment: ''
+  - id: label-verify-uv
+    type: comment
+    name: Verify uv installation
+    properties:
+      comment: Verify uv installation
+  - id: verify-uv
+    type: find-tool
+    properties:
+      tool: uv
+      search-paths: |
+        $env{USERPROFILE}/.local/bin
+        $env{HOME}/.local/bin
+      version-arguments: --version
+      fail-if-not-found: true

@@ -11,9 +11,10 @@ This repository is a showcase fork of [`Textualize/rich`](https://github.com/Tex
 
 ## Debug this CI build locally in Shunter
 
-1. Install [Shunter](https://getshunter.github.io/download/) (Windows x64 or Linux x64) and [`uv`](https://docs.astral.sh/uv/).
+1. Install [Shunter](https://getshunter.github.io/download/) (Windows x64 or Linux x64).
 2. Clone this repository and open `rich.flowbook` in Shunter.
-3. Press **`F10`** to step through `setup`, `checks`, `test`, and `package`, and inspect the generated HTML build report and **Test Results** tab.
+3. If `uv` is not installed yet, run **Local Development → Install uv** (or check your setup with **Check local dev environment**).
+4. Press **`F10`** on `main` to step through `setup`, `checks`, `test`, and `package`, and inspect the generated HTML build report and **Test Results** tab.
 
 Or run headlessly with `shunt`:
 
