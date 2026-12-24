@@ -49,7 +49,7 @@ jobs:
         id: shunter
         uses: getshunter/shunter-action@v1
         with:
-          version: '0.9.0.1483'
+          version: '0.9.0.1510'
           file: rich.flowbook
           flow: main
           artifact-name: rich-${{ matrix.slug }}.html
